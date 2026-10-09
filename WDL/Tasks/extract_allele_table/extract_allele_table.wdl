@@ -3,7 +3,10 @@ version 1.0
 task extract_allele_table {
     input {
         File pmo
-        String docker_image
+        String docker_image = "community.wave.seqera.io/library/pmotools:49e8a88de6f47183"
+    # nf-core/plasmodiumdrugres bin/ directory (raw GitHub URL at a pinned commit)
+    String bin_url
+    File pmo_allele_table_to_specimens_script = "~{bin_url}/pmo_allele_table_to_specimens.py"
         String replicate_libraries = "combine" # Options: "combine" or "max_reads"
     }
 
@@ -18,7 +21,7 @@ task extract_allele_table {
             --specimen_info_meta_fields specimen_name \
             --output pmo_allele_table.tsv
 
-        python3 /opt/plasmodiumdrugres/bin/pmo_allele_table_to_specimens.py \
+        python3 ~{pmo_allele_table_to_specimens_script} \
             --input pmo_allele_table.tsv \
             --method ~{replicate_libraries} \
             --output allele_table.tsv

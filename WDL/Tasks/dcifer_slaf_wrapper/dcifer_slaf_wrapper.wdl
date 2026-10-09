@@ -4,7 +4,7 @@ task dcifer_slaf_wrapper {
   input {
     String group_name
     File allele_table
-    String docker_image
+    String docker_image = "community.wave.seqera.io/library/dcifer_slaf_wrapper:d418b71ff1cb5828"
     String out = "~{group_name}.mhaps_slaf.tsv"
 
     Int? coi_lrank
@@ -14,6 +14,8 @@ task dcifer_slaf_wrapper {
 
   command <<<
     set -euxo pipefail
+
+    export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
 
     dcifer_slaf_wrapper \
       --allele_table ~{allele_table} \

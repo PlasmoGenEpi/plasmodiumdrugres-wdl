@@ -5,7 +5,7 @@ task fem_wrapper {
     String group_name
     File aa_calls
     File loci_group_table
-    String docker_image
+    String docker_image = "community.wave.seqera.io/library/fem_wrapper:5fbe1aa4f80981ca"
     # Average complexity of infection assumed for every specimen
     Int coi = 3
     String out = "~{group_name}.aa_mlaf.tsv"
@@ -13,6 +13,8 @@ task fem_wrapper {
 
   command <<<
     set -euxo pipefail
+
+    export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
 
     FreqEstimationModel_wrapper \
       --aa_calls ~{aa_calls} \

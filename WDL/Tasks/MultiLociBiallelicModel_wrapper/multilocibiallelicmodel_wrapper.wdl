@@ -5,7 +5,7 @@ task multilocibiallelicmodel_wrapper {
         String group_name
         File aa_calls
         File loci_group_table
-        String docker_image
+        String docker_image = "community.wave.seqera.io/library/mlbm_wrapper:f62633294b5f1f53"
         Int? aa_specimen_occurence_cut_off
         String out = "~{group_name}.aa_mlaf.tsv"
     }
@@ -13,6 +13,8 @@ task multilocibiallelicmodel_wrapper {
     command <<<
         export TMPDIR=tmp
         set -euxo pipefail
+
+        export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
 
         MultiLociBiallelicModel_wrapper \
             --aa_calls ~{aa_calls} \

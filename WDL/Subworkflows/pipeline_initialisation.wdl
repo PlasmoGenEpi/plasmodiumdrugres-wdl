@@ -9,6 +9,7 @@ import "../Tasks/utils/fail.wdl" as fail_t
 
 workflow pipeline_initialisation {
   input {
+    String bin_url
     File? pmo
     File? allele_table
 
@@ -21,7 +22,6 @@ workflow pipeline_initialisation {
     File? targeted_reference
     File? genome_reference
 
-    String docker_image
   }
 
   Boolean has_pmo = defined(pmo)
@@ -58,9 +58,9 @@ workflow pipeline_initialisation {
   if (has_pmo) {
     call extract_allele_table_t.extract_allele_table as extract_allele_table {
       input:
+        bin_url = bin_url,
         pmo = select_first([pmo]),
-        replicate_libraries = pmo_replicate_libraries,
-        docker_image = docker_image
+        replicate_libraries = pmo_replicate_libraries
     }
   }
 
@@ -71,7 +71,6 @@ workflow pipeline_initialisation {
     call extract_panel_info_to_bed_t.extract_panel_info_to_bed as extract_panel_info_to_bed {
       input:
         pmo = select_first([pmo]),
-        docker_image = docker_image,
         add_ref_seqs = !has_reference,
         out = "panel_info.bed"
     }
@@ -81,16 +80,14 @@ workflow pipeline_initialisation {
       call add_ref_seqs_t.add_ref_seqs_with_fasta as add_ref_seqs_targeted {
         input:
           ref_bed = extract_panel_info_to_bed.panel_info_bed,
-          fasta = select_first([targeted_reference]),
-          docker_image = docker_image
+          fasta = select_first([targeted_reference])
       }
     }
     if (!defined(targeted_reference) && defined(genome_reference)) {
       call add_ref_seqs_t.add_ref_seqs_with_genome as add_ref_seqs_genome {
         input:
           ref_bed = extract_panel_info_to_bed.panel_info_bed,
-          genome = select_first([genome_reference]),
-          docker_image = docker_image
+          genome = select_first([genome_reference])
       }
     }
   }
@@ -101,8 +98,8 @@ workflow pipeline_initialisation {
     String pmo_population_fields_norm = sub(sub(select_first([pmo_population_fields]), "\\s*,\\s*", " "), "^\\s+|\\s+$", "")
     call extract_population_map_from_pmo_t.extract_population_map_from_pmo as extract_population_map_from_pmo {
       input:
+        bin_url = bin_url,
         pmo = select_first([pmo]),
-        docker_image = docker_image,
         population_fields_space_separated = pmo_population_fields_norm,
         separator = pmo_population_separator
     }
@@ -115,8 +112,8 @@ workflow pipeline_initialisation {
   if (defined(raw_population_assignment)) {
     call index_population_assignment_t.index_population_assignment as index_population_assignment {
       input:
-        population_map = select_first([raw_population_assignment]),
-        docker_image = docker_image
+        bin_url = bin_url,
+        population_map = select_first([raw_population_assignment])
     }
   }
 

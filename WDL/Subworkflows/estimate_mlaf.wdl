@@ -16,7 +16,6 @@ workflow estimate_mlaf {
     Float? naive_multilocus_wsaf_cut_off
     Int? mlbm_wrapper_aa_specimen_occurence_cut_off
     Int fem_coi = 3
-    String docker_image
   }
 
   if (mlaf_method == "naive") {
@@ -26,8 +25,7 @@ workflow estimate_mlaf {
         aa_calls = aa_calls,
         loci_groups = loci_groups,
         method = naive_mlaf_method,
-        wsaf_cut_off = naive_multilocus_wsaf_cut_off,
-        docker_image = docker_image
+        wsaf_cut_off = naive_multilocus_wsaf_cut_off
     }
   }
 
@@ -37,14 +35,12 @@ workflow estimate_mlaf {
         group_name = group_name,
         aa_calls = aa_calls,
         loci_group_table = loci_groups,
-        aa_specimen_occurence_cut_off = mlbm_wrapper_aa_specimen_occurence_cut_off,
-        docker_image = docker_image
+        aa_specimen_occurence_cut_off = mlbm_wrapper_aa_specimen_occurence_cut_off
     }
     call slaf_from_stave_mlaf_t.slaf_from_stave_mlaf as sl_from_ml_mlbm {
       input:
         group_name = group_name,
-        mlaf_input = mlbm_mlaf.mlaf,
-        docker_image = docker_image
+        mlaf_input = mlbm_mlaf.mlaf
     }
   }
 
@@ -54,14 +50,12 @@ workflow estimate_mlaf {
         group_name = group_name,
         aa_calls = aa_calls,
         loci_group_table = loci_groups,
-        coi = fem_coi,
-        docker_image = docker_image
+        coi = fem_coi
     }
     call slaf_from_stave_mlaf_t.slaf_from_stave_mlaf as sl_from_ml_fem {
       input:
         group_name = group_name,
-        mlaf_input = fem_mlaf.mlaf,
-        docker_image = docker_image
+        mlaf_input = fem_mlaf.mlaf
     }
   }
 

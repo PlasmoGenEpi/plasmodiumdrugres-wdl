@@ -22,5 +22,4 @@ The workflow returns **`gs://` URIs** for the summaries, raw summaries, translat
 |------|---------|
 | `WDL/Workflows/plasmodiumdrugres.wdl` | Main workflow |
 | `PLASMODIUMDRUGRES_INTERFACE.md` | User-facing inputs and outputs |
-| `Dockerfile` | Runtime image (`plasmogenepi/plasmodiumdrugres`) |
 | `TERRA_NEXT_STEPS.md` | Maintainer notes (GitHub, DockerHub, Dockstore setup) |

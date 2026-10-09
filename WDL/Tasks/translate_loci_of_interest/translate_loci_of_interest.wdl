@@ -6,7 +6,7 @@ task translate_loci_of_interest {
         File allele_table
         File ref_bed
         File loci_of_interest
-        String docker_image
+        String docker_image = "community.wave.seqera.io/library/translate_loci_of_interest:b373d6f56b2b4b34"
         Boolean collapse_calls_by_summing = true
         String extra_args = ""
     }
@@ -14,6 +14,8 @@ task translate_loci_of_interest {
     command <<<
         export TMPDIR=tmp
         set -euxo pipefail
+
+        export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
 
         translate_loci_of_interest \
             --allele_table ~{allele_table} \

@@ -6,19 +6,14 @@
 - **Tagging/versioning**: create a release/tag whenever you want a stable Dockstore version (e.g. `v0.1.0`, `v1.0.0`).
 - **CI**: confirm GitHub Actions runs `Validate WDLs` on push/PR.
 
-## Docker image (DockerHub: `plasmogenepi`)
+## Containers and pipeline scripts
 
-This repo’s `Dockerfile` builds a pipeline runtime image from `environment.yml` (the union of the Nextflow module conda environments, with the same pinned versions) and downloads the Nextflow repository's `bin/` scripts at a pinned commit.
+There is no separate image for the WDL. Each task's `docker_image` default is the container used by the matching nf-core/plasmodiumdrugres module (see `conf/containers_docker_amd64.config` in that repo), and helper scripts are downloaded from that repo's `bin/` via the workflow input `bin_url`, pinned to a commit.
 
-Recommended steps:
+When updating to a new nf-core/plasmodiumdrugres release:
 
-- Decide the exact **pipeline git ref** to bundle:
-  - `PLASMODIUMDRUGRES_REF=<tag-or-commit>` of nf-core/plasmodiumdrugres
-  - Keep `environment.yml` pins in sync with that release's `modules/local/*/environment.yml`
-- Build and push (Terra runs `linux/amd64`):
-  - `docker build --platform linux/amd64 --build-arg PLASMODIUMDRUGRES_REF=... -t plasmogenepi/plasmodiumdrugres:<version> .`
-  - `docker push plasmogenepi/plasmodiumdrugres:<version>`
-- Update Terra inputs (or workflow defaults) to use the pushed tag.
+- Update the `docker_image` defaults in `WDL/Tasks/*/*.wdl` to the new module containers.
+- Update the commit in the `bin_url` default in `WDL/Workflows/plasmodiumdrugres.wdl`.
 
 ## Dockstore setup
 
@@ -56,5 +51,5 @@ The workflow stages its deliverables into **`gs://<workspace bucket>/<outdir>/<t
 - Use the **Job History** page to inspect failed calls.
 - For task-level debugging, check:
   - `stderr`, `stdout`, and `commandScript` in the Cromwell metadata
-- If a run fails due to missing scripts inside the container, confirm the Docker image tag and `PLASMODIUMDRUGRES_REF` used at build time.
+- If a run fails because a helper script is missing, check that `bin_url` points at a commit of nf-core/plasmodiumdrugres that matches the task containers.
 

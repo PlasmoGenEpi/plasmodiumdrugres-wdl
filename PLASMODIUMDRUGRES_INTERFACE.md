@@ -9,7 +9,7 @@ This document defines the **user-facing inputs and outputs** for the WDL impleme
 - Workflow wiring / branching: `workflows/plasmodiumdrugres.nf`
 - Input validation and PMO/population-field normalization: `subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline/main.nf`
 
-The runtime image installs the same pinned conda packages as the Nextflow modules (`environment.yml`, including `r-pgecore=0.1.0` and `pmotools=1.1.0`) and bundles the Nextflow `bin/` scripts from the commit set in the `Dockerfile`, so both pipelines produce equivalent results.
+Each task runs in the same container as the matching Nextflow module (the Seqera Containers `community.wave.seqera.io/library/...` images), and helper scripts are localized from the Nextflow repository's `bin/` directory at a pinned commit (`bin_url`), so both pipelines produce equivalent results.
 
 ## Inputs
 
@@ -84,6 +84,10 @@ Behavior (parity target):
 - **`dcifer_slaf_wrapper_coi_lrank`** (`Int?`, default `null`; script default `2`)
 - **`dcifer_slaf_wrapper_qstart`** (`Float?`, default `null`; script default `0.5`)
 - **`dcifer_slaf_wrapper_tol`** (`Float?`, default `null`; script default `1e-4`)
+
+### Pipeline code
+
+- **`bin_url`** (`String`, default: raw GitHub URL of nf-core/plasmodiumdrugres `bin/` at the pinned commit): where helper scripts are downloaded from. Only change this together with the task container images.
 
 ### Output directory convention
 

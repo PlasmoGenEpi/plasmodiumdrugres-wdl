@@ -5,7 +5,7 @@ task multilocus_prevfreq_naive {
         String group_name
         File aa_calls
         File loci_groups
-        String docker_image
+        String docker_image = "community.wave.seqera.io/library/pgecore:e9024a6dc6e9a694"
         String method = "wsaf_prop" # Options: "wsaf_prop" or "presence_absence"
         Float? wsaf_cut_off
         String mlaf_out = "~{group_name}.aa_mlaf.tsv"
@@ -15,6 +15,8 @@ task multilocus_prevfreq_naive {
     command <<<
         export TMPDIR=tmp
         set -euxo pipefail
+
+        export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
 
         multilocus_prevfreq_naive \
             --aa_calls ~{aa_calls} \

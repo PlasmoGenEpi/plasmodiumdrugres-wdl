@@ -4,13 +4,15 @@ task slaf_from_stave_mlaf {
     input {
         String group_name
         File mlaf_input
-        String docker_image
+        String docker_image = "community.wave.seqera.io/library/slaf_from_stave_mlaf:4c32c036540c052e"
         String out = "~{group_name}.aa_sl_from_ml.tsv"
     }
 
     command <<<
         export TMPDIR=tmp
         set -euxo pipefail
+
+        export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
 
         slaf_from_stave_mlaf \
             --mlaf ~{mlaf_input} \

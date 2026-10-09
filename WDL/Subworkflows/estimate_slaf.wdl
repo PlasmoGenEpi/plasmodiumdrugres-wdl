@@ -22,7 +22,6 @@ workflow estimate_slaf {
     Float? dcifer_slaf_wrapper_qstart
     Float? dcifer_slaf_wrapper_tol
 
-    String docker_image
   }
 
   if (slaf_method == "naive") {
@@ -36,7 +35,6 @@ workflow estimate_slaf {
       input:
         group_name = group_name,
         aa_calls = select_first([aa_calls]),
-        docker_image = docker_image,
         estimate_allele_frequency_naive_method = naive_slaf_method,
         out = "~{group_name}.aa_slaf.tsv"
     }
@@ -53,7 +51,6 @@ workflow estimate_slaf {
       input:
         group_name = group_name,
         aa_calls = select_first([aa_calls]),
-        docker_image = docker_image,
         slaf_output = "~{group_name}.aa_slaf.tsv"
     }
   }
@@ -69,7 +66,6 @@ workflow estimate_slaf {
       input:
         group_name = group_name,
         allele_table = select_first([allele_table]),
-        docker_image = docker_image,
         coi_lrank = dcifer_slaf_wrapper_coi_lrank,
         qstart = dcifer_slaf_wrapper_qstart,
         tol = dcifer_slaf_wrapper_tol
@@ -78,8 +74,7 @@ workflow estimate_slaf {
       input:
         group_name = group_name,
         mhaps_slaf_fnp = dcifer_mhaps.mhaps_slaf,
-        loci_of_interest_per_microhaps_fnp = select_first([loci_of_interest_for_target_for_microhap]),
-        docker_image = docker_image
+        loci_of_interest_per_microhaps_fnp = select_first([loci_of_interest_for_target_for_microhap])
     }
   }
 

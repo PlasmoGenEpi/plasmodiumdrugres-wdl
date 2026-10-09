@@ -4,7 +4,10 @@ task split_table_by_population_map {
   input {
     File input_table
     File population_map
-    String docker_image
+    String docker_image = "community.wave.seqera.io/library/r_tidyverse:7733a7ba430c76e1"
+    # nf-core/plasmodiumdrugres bin/ directory (raw GitHub URL at a pinned commit)
+    String bin_url
+    File split_script = "~{bin_url}/split_table_by_population_map.R"
     String split_col = "population_index"
     String identifier_col = "specimen_name"
     String output_stub
@@ -17,7 +20,7 @@ task split_table_by_population_map {
   command <<<
     set -euxo pipefail
 
-    Rscript /opt/plasmodiumdrugres/bin/split_table_by_population_map.R \
+    Rscript ~{split_script} \
       --input_table_fnp ~{input_table} \
       --population_map ~{population_map} \
       --split_col ~{split_col} \

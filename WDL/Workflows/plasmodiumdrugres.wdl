@@ -47,7 +47,10 @@ workflow plasmodiumdrugres {
      Float? dcifer_slaf_wrapper_tol
 
      String outdir = "output"
-     String docker_image = "plasmogenepi/plasmodiumdrugres:wdl"
+
+     # Helper scripts are taken from the nf-core pipeline's bin/ at this commit; tasks run in the
+     # same per-module containers as nf-core/plasmodiumdrugres, so update both together.
+     String bin_url = "https://raw.githubusercontent.com/nf-core/plasmodiumdrugres/a333327a245ccb3c0f1a37167a7afe670c35894e/bin"
 
      # Optional: Terra workspace bucket id (e.g. fc-… from gs://fc-…/…). Use when Cromwell
      # localizes File paths and auto-detection from gs:// no longer applies.
@@ -94,6 +97,7 @@ workflow plasmodiumdrugres {
 
    call pipeline_initialisation_wf.pipeline_initialisation as t_001_init {
      input:
+       bin_url = bin_url,
        pmo = pmo,
        allele_table = allele_table,
        panel_info_bed = panel_info_bed,
@@ -102,8 +106,7 @@ workflow plasmodiumdrugres {
        pmo_population_separator = pmo_population_separator,
        pmo_replicate_libraries = pmo_replicate_libraries,
        targeted_reference = targeted_reference,
-       genome_reference = genome_reference,
-       docker_image = docker_image
+       genome_reference = genome_reference
    }
 
    call translate_loci_of_interest_t.translate_loci_of_interest as t_002_translate_loci {
@@ -112,7 +115,6 @@ workflow plasmodiumdrugres {
        allele_table = t_001_init.allele_table_final,
        ref_bed = t_001_init.panel_info_bed_final,
        loci_of_interest = loci_of_interest_bed,
-       docker_image = docker_image,
        collapse_calls_by_summing = collapse_calls_by_summing,
        extra_args = translate_loci_extra_args
    }
@@ -123,18 +125,18 @@ workflow plasmodiumdrugres {
    if (t_001_init.has_population_assignment) {
      call split_table_by_population_map_t.split_table_by_population_map as t_003_split_aa {
        input:
+         bin_url = bin_url,
          input_table = t_002_translate_loci.translate_loci_of_interest_output_collapsed_o,
          population_map = select_first([t_001_init.population_assignment_final]),
-         docker_image = docker_image,
          output_stub = ".collapsed_amino_acid_calls.tsv.gz"
      }
 
      if (slaf_method == "mhaps_freq") {
        call split_table_by_population_map_t.split_table_by_population_map as t_004_split_allele {
          input:
+           bin_url = bin_url,
            input_table = t_001_init.allele_table_final,
            population_map = select_first([t_001_init.population_assignment_final]),
-           docker_image = docker_image,
            output_stub = ".allele_table.tsv.gz",
            expected_population_indices = t_003_split_aa.population_indices
        }
@@ -152,8 +154,7 @@ workflow plasmodiumdrugres {
      call estimate_allele_prevalence_naive_t.estimate_allele_prevalence_naive as t_prev {
        input:
          group_name = population_indices[i],
-         aa_calls = aa_tables[i],
-         docker_image = docker_image
+         aa_calls = aa_tables[i]
      }
 
      if (defined(loci_groups)) {
@@ -166,8 +167,7 @@ workflow plasmodiumdrugres {
            naive_mlaf_method = naive_mlaf_method,
            naive_multilocus_wsaf_cut_off = naive_multilocus_wsaf_cut_off,
            mlbm_wrapper_aa_specimen_occurence_cut_off = mlbm_wrapper_aa_specimen_occurence_cut_off,
-           fem_coi = fem_coi,
-           docker_image = docker_image
+           fem_coi = fem_coi
        }
      }
 
@@ -182,8 +182,7 @@ workflow plasmodiumdrugres {
            naive_slaf_method = naive_slaf_method,
            dcifer_slaf_wrapper_coi_lrank = dcifer_slaf_wrapper_coi_lrank,
            dcifer_slaf_wrapper_qstart = dcifer_slaf_wrapper_qstart,
-           dcifer_slaf_wrapper_tol = dcifer_slaf_wrapper_tol,
-           docker_image = docker_image
+           dcifer_slaf_wrapper_tol = dcifer_slaf_wrapper_tol
        }
      }
 
@@ -193,8 +192,7 @@ workflow plasmodiumdrugres {
            slaf_method = slaf_method,
            group_name = population_indices[i],
            aa_calls = aa_tables[i],
-           naive_slaf_method = naive_slaf_method,
-           docker_image = docker_image
+           naive_slaf_method = naive_slaf_method
        }
      }
 
@@ -203,13 +201,13 @@ workflow plasmodiumdrugres {
 
    call merge_and_concat_wf.merge_and_concat as t_merge_concat {
      input:
+       bin_url = bin_url,
        population_indices = population_indices,
        population_index_lookup = t_001_init.population_index_lookup,
        allele_prev_files = t_prev.allele_prevalence,
        slaf_files = slaf_file,
        mlaf_files = t_mlaf.mlaf_output,
-       sl_from_ml_files = t_mlaf.sl_from_ml_output,
-       docker_image = docker_image
+       sl_from_ml_files = t_mlaf.sl_from_ml_output
    }
 
    String ml_summary_path_str = t_merge_concat.ml_summary

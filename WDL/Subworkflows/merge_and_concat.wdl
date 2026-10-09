@@ -5,34 +5,34 @@ import "../Tasks/concat_tables/concat_tables.wdl" as concat_tables_t
 
 workflow merge_and_concat {
   input {
+    String bin_url
     Array[String] population_indices
     File? population_index_lookup
     Array[File] allele_prev_files
     Array[File] slaf_files
     Array[File?] mlaf_files
     Array[File?] sl_from_ml_files
-    String docker_image
   }
 
   scatter (i in range(length(population_indices))) {
     call merge_tables_t.merge_tables as merge_one {
       input:
+        bin_url = bin_url,
         pop_index = population_indices[i],
         population_index_lookup = population_index_lookup,
         allele_prev = allele_prev_files[i],
         slaf = slaf_files[i],
         mlaf = mlaf_files[i],
-        sl_from_ml = sl_from_ml_files[i],
-        docker_image = docker_image
+        sl_from_ml = sl_from_ml_files[i]
     }
   }
 
   call concat_tables_t.concat_tables as concat_all {
     input:
+      bin_url = bin_url,
       sl_files = merge_one.sl_summary,
       ml_files = merge_one.ml_summary,
-      sl_from_ml_files = merge_one.sl_from_ml_summary,
-      docker_image = docker_image
+      sl_from_ml_files = merge_one.sl_from_ml_summary
   }
 
   output {
