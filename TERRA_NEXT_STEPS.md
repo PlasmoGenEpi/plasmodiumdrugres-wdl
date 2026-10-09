@@ -8,15 +8,15 @@
 
 ## Docker image (DockerHub: `plasmogenepi`)
 
-This repo’s `Dockerfile` builds a pipeline runtime image that **clones** the Nextflow repository at build time and copies its `bin/` scripts into the image.
+This repo’s `Dockerfile` builds a pipeline runtime image from `environment.yml` (the union of the Nextflow module conda environments, with the same pinned versions) and downloads the Nextflow repository's `bin/` scripts at a pinned commit.
 
 Recommended steps:
 
 - Decide the exact **pipeline git ref** to bundle:
-  - `PLASMODIUMDRUGRES_REF=<tag-or-commit>`
-  - `PMOTOOLS_REF=<tag-or-commit>`
-- Build and push:
-  - `docker build --build-arg PLASMODIUMDRUGRES_REF=... --build-arg PMOTOOLS_REF=... -t plasmogenepi/plasmodiumdrugres:<version> .`
+  - `PLASMODIUMDRUGRES_REF=<tag-or-commit>` of nf-core/plasmodiumdrugres
+  - Keep `environment.yml` pins in sync with that release's `modules/local/*/environment.yml`
+- Build and push (Terra runs `linux/amd64`):
+  - `docker build --platform linux/amd64 --build-arg PLASMODIUMDRUGRES_REF=... -t plasmogenepi/plasmodiumdrugres:<version> .`
   - `docker push plasmogenepi/plasmodiumdrugres:<version>`
 - Update Terra inputs (or workflow defaults) to use the pushed tag.
 
@@ -41,9 +41,7 @@ Recommended steps:
 See `PLASMODIUMDRUGRES_INTERFACE.md` for the input contract. Key rules:
 
 - Provide **exactly one** of `pmo` or `allele_table`.
-- Always provide:
-  - `loci_of_interest_bed`
-  - `loci_groups`
+- Always provide `loci_of_interest_bed`; provide `loci_groups` for multi-locus estimates.
 - If using `allele_table`, also provide `panel_info_bed`.
 - To run per-population, provide either:
   - `population_assignment`, or
@@ -51,7 +49,7 @@ See `PLASMODIUMDRUGRES_INTERFACE.md` for the input contract. Key rules:
 
 ### 3) Outputs
 
-The workflow stages seven deliverables into **`gs://<workspace bucket>/<outdir>/<timestamp>/`** (see `move_outputs` / `mad4hatter-wdl` pattern) and exposes each as a **`String` `gs://` URI** in the Job Manager: `ml_summary`, `sl_summary`, `sl_from_ml_summary`, `amino_acid_calls`, `collapsed_amino_acid_calls`, `loci_covered_by_target_samples_info`, `loci_of_interest_for_target_for_microhap`. Set **`outdir`** in inputs (default `output`; only letters, numbers, `_`, `-`).
+The workflow stages its deliverables into **`gs://<workspace bucket>/<outdir>/<timestamp>/`** (see `move_outputs` / `mad4hatter-wdl` pattern), using the same layout as the Nextflow `outdir`, and exposes each as a **`String` `gs://` URI** in the Job Manager: `sl_summary`, `ml_summary`, `raw_sl_summary`, `raw_ml_summary`, `raw_sl_from_ml_summary`, `amino_acid_calls`, `collapsed_amino_acid_calls`, `loci_covered_by_target_samples_info`, `loci_of_interest_for_target_for_microhap`, `unassigned_specimens`. Set **`outdir`** in inputs (default `output`; only letters, numbers, `_`, `-`).
 
 ### 4) Debugging
 

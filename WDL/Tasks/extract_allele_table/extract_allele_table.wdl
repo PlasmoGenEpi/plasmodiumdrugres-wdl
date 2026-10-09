@@ -4,6 +4,7 @@ task extract_allele_table {
     input {
         File pmo
         String docker_image
+        String replicate_libraries = "combine" # Options: "combine" or "max_reads"
     }
 
     command <<<
@@ -12,10 +13,15 @@ task extract_allele_table {
 
         pmotools-python extract_allele_table \
             --file ~{pmo} \
-            --representative_haps_fields "seq" \
             --microhap_fields "reads" \
-            --default_base_col_names specimen_name,target_name,allele \
-            --output allele_table
+            --default_base_col_names library_sample_name,target_name,seq \
+            --specimen_info_meta_fields specimen_name \
+            --output pmo_allele_table.tsv
+
+        python3 /opt/plasmodiumdrugres/bin/pmo_allele_table_to_specimens.py \
+            --input pmo_allele_table.tsv \
+            --method ~{replicate_libraries} \
+            --output allele_table.tsv
     >>>
 
     output {

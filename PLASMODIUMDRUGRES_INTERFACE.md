@@ -1,13 +1,15 @@
 # PlasmodiumDrugRes WDL interface (parity with Nextflow)
 
-This document defines the **user-facing inputs and outputs** for the WDL implementation of the `plasmodiumdrugres` pipeline, and how these map to the current Nextflow pipeline in `~/Documents/git_projects/plasmodiumdrugres/`.
+This document defines the **user-facing inputs and outputs** for the WDL implementation of the `plasmodiumdrugres` pipeline, and how these map to [nf-core/plasmodiumdrugres](https://github.com/nf-core/plasmodiumdrugres) v1.0.0.
 
 **Source of truth (Nextflow)**:
 
-- Parameter schema: `~/Documents/git_projects/plasmodiumdrugres/nextflow_schema.json`
-- Defaults: `~/Documents/git_projects/plasmodiumdrugres/nextflow.config`
-- Workflow wiring / branching: `~/Documents/git_projects/plasmodiumdrugres/workflows/plasmodiumdrugres.nf`
-- Input validation and PMO/population-field normalization: `~/Documents/git_projects/plasmodiumdrugres/subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline/main.nf`
+- Parameter schema: `nextflow_schema.json`
+- Defaults: `nextflow.config` and `conf/tools.config`
+- Workflow wiring / branching: `workflows/plasmodiumdrugres.nf`
+- Input validation and PMO/population-field normalization: `subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline/main.nf`
+
+The runtime image installs the same pinned conda packages as the Nextflow modules (`environment.yml`, including `r-pgecore=0.1.0` and `pmotools=1.1.0`) and bundles the Nextflow `bin/` scripts from the commit set in the `Dockerfile`, so both pipelines produce equivalent results.
 
 ## Inputs
 
@@ -15,17 +17,20 @@ This document defines the **user-facing inputs and outputs** for the WDL impleme
 
 Provide **exactly one** of:
 
-- **`pmo`** (`File`): PMO JSON file.
-- **`allele_table`** (`File`): TSV/CSV containing microhaplotypes. When using this mode, `panel_info_bed` is also required.
+- **`pmo`** (`File`): PMO JSON file (plain or gzip-compressed).
+- **`allele_table`** (`File`): TSV containing microhaplotypes (`specimen_name`, `target_name`, `seq`, `reads`). When using this mode, `panel_info_bed` is also required.
 
 ### Required files
 
 - **`loci_of_interest_bed`** (`File`): BED of loci of interest (single-locus estimates are computed at these loci).
-- **`loci_groups`** (`File`): TSV/CSV defining multi-locus groups (multi-locus estimates are computed for these groups).
+
+### Optional files
+
+- **`loci_groups`** (`File?`): TSV defining multi-locus groups. Multi-locus estimates are only computed when this is provided; otherwise `ml_summary.tsv` is header-only.
 
 ### Required iff using `allele_table`
 
-- **`panel_info_bed`** (`File`): BED defining panel target coordinates.
+- **`panel_info_bed`** (`File`): BED defining panel target coordinates and reference sequences.
 
 ### Optional grouping / population splitting
 
@@ -36,7 +41,7 @@ You can run either:
 
 Inputs controlling this:
 
-- **`population_assignment`** (`File?`): TSV/CSV mapping `specimen_name` → `population`.
+- **`population_assignment`** (`File?`): TSV mapping `specimen_name` → `population`. Specimens not in this file are excluded from all outputs and listed in `unassigned_specimens.txt`.
 - **`pmo_population_fields`** (`String?`, default `null`): comma-separated list of PMO specimen metadata fields; used **only** when `pmo` is provided and `population_assignment` is not provided.
 - **`pmo_population_separator`** (`String`, default `_`): join string used when building the population label from `pmo_population_fields`.
 - **`population_label`** (`String`, default `pop1`): used only when no population assignment is available.
@@ -44,6 +49,10 @@ Inputs controlling this:
 **Branching rule (parity target)**:
 
 - `has_population_assignment = (population_assignment is provided) OR (pmo is provided AND pmo_population_fields is provided)`
+
+### PMO options
+
+- **`pmo_replicate_libraries`** (`String`, default `combine`): how specimens with more than one library sample are handled. `combine` sums the reads of identical microhaplotypes across libraries; `max_reads` keeps only the library sample with the most reads.
 
 ### Optional references (PMO mode only)
 
@@ -54,24 +63,27 @@ These are used when generating a panel BED from PMO and adding reference sequenc
 
 Behavior (parity target):
 
+- If neither is provided, reference sequences are taken from the PMO.
 - If both are provided, prefer `targeted_reference` (Nextflow warns and prefers targeted reference).
 
 ### Method selection (defaults from Nextflow)
 
 - **`mlaf_method`** (`String`, default `naive`): one of `naive`, `MLBM`, `FEM`.
-  - **`naive_mlaf_method`** (`String`, default `wsaf_prop`): passed to the naive multi-locus method.
+  - **`naive_mlaf_method`** (`String`, default `wsaf_prop`): `wsaf_prop` or `presence_absence`, passed to the naive multi-locus method.
 - **`slaf_method`** (`String`, default `naive`): one of `naive`, `IDM`, `mhaps_freq`.
-  - **`naive_slaf_method`** (`String`, default `read_count_prop`): passed to the naive single-locus method.
-  - `mhaps_freq` uses DCIFER in the current Nextflow pipeline.
+  - **`naive_slaf_method`** (`String`, default `read_count_prop`): `read_count_prop` or `presence_absence`, passed to the naive single-locus method.
+  - `mhaps_freq` uses DCIFER.
 
 ### Optional tuning parameters (passed through to scripts)
 
+- **`collapse_calls_by_summing`** (`Boolean`, default `true`): sum amino acid calls across all targets covering a locus; when `false`, the target with the highest read count is used.
 - **`translate_loci_extra_args`** (`String`, default `""`)
-- **`mlbm_wrapper_aa_specimen_occurence_cut_off`** (`Int?`, default `null`)
-- **`naive_multilocus_wsaf_cut_off`** (`Float?`, default `null`)
-- **`dcifer_slaf_wrapper_coi_lrank`** (`Int?`, default `null`)
-- **`dcifer_slaf_wrapper_qstart`** (`Float?`, default `null`)
-- **`dcifer_slaf_wrapper_tol`** (`Float?`, default `null`)
+- **`mlbm_wrapper_aa_specimen_occurence_cut_off`** (`Int?`, default `null`; script default `0`)
+- **`fem_coi`** (`Int`, default `3`): average complexity of infection assumed for every specimen by FEM.
+- **`naive_multilocus_wsaf_cut_off`** (`Float?`, default `null`; script default `0.70`)
+- **`dcifer_slaf_wrapper_coi_lrank`** (`Int?`, default `null`; script default `2`)
+- **`dcifer_slaf_wrapper_qstart`** (`Float?`, default `null`; script default `0.5`)
+- **`dcifer_slaf_wrapper_tol`** (`Float?`, default `null`; script default `1e-4`)
 
 ### Output directory convention
 
@@ -81,7 +93,7 @@ To mimic Nextflow’s `outdir` organization (even though Terra does not require 
 
 ## Outputs
 
-On **Terra**, the workflow exposes exactly **seven** outputs as **`String` URIs** from the staging step (same idea as `mad4hatter-wdl` `move_outputs`). When Cromwell sees a `gs://fc-…/…` path for the merged `ml_summary`, files are copied with **`gcloud`** to **`gs://fc-…/<outdir>/<timestamp>/`** using their original basenames. On **local Cromwell** (paths like `/Users/…` or `tests/input/…`), the same task uses **`cp`** into **`<execution_dir>/<outdir>/<timestamp>/`** and outputs absolute local paths instead.
+On **Terra**, the workflow exposes its outputs as **`String` URIs** from the staging step (same idea as `mad4hatter-wdl` `move_outputs`). When Cromwell sees a `gs://fc-…/…` path for the merged `ml_summary`, files are copied with **`gcloud`** to **`gs://fc-…/<outdir>/<timestamp>/`**, using the same layout as the Nextflow `outdir`. On **local Cromwell** (paths like `/Users/…` or `tests/input/…`), the same task uses **`cp`** into **`<execution_dir>/<outdir>/<timestamp>/`** and outputs absolute local paths instead.
 
 Optional input **`workspace_bucket`** (`String?`): set to the workspace bucket id (e.g. `fc-15e572f9-33a3-4a1e-8534-099df773bfbf`, no `gs://` prefix) if your backend localizes files before WDL evaluates paths and automatic `gs://fc-…` detection fails—then GCS staging is forced.
 
@@ -89,13 +101,16 @@ Optional input **`workspace_bucket`** (`String?`): set to the workspace bucket i
 
 Workflow output names (each value is a `gs://…` path to the file):
 
-- **`ml_summary`** → `ml_summary.tsv`
 - **`sl_summary`** → `sl_summary.tsv`
-- **`sl_from_ml_summary`** → `sl_from_ml_summary.tsv`
-- **`amino_acid_calls`** → `amino_acid_calls.tsv.gz`
-- **`collapsed_amino_acid_calls`** → `collapsed_amino_acid_calls.tsv.gz`
-- **`loci_covered_by_target_samples_info`** → `loci_covered_by_target_samples_info.tsv`
-- **`loci_of_interest_for_target_for_microhap`** → `loci_of_interest_for_target_for_microhap.tsv.gz`
+- **`ml_summary`** → `ml_summary.tsv`
+- **`raw_sl_summary`** → `raw_summaries/raw_sl_summary.tsv`
+- **`raw_ml_summary`** → `raw_summaries/raw_ml_summary.tsv`
+- **`raw_sl_from_ml_summary`** → `raw_summaries/raw_sl_from_ml_summary.tsv`
+- **`amino_acid_calls`** → `translated_loci/amino_acid_calls.tsv.gz`
+- **`collapsed_amino_acid_calls`** → `translated_loci/collapsed_amino_acid_calls.tsv.gz`
+- **`loci_covered_by_target_samples_info`** → `translated_loci/loci_covered_by_target_samples_info.tsv`
+- **`loci_of_interest_for_target_for_microhap`** → `translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz`
+- **`unassigned_specimens`** → `unassigned_specimens.txt` (empty string when every specimen was assigned a population)
+- **`n_unassigned_specimens`** (`Int`): number of specimens excluded because they were missing from the population assignment
 
-Per-population merge artifacts and intermediate `translated_loci/` paths are still computed inside the run but are **not** listed as workflow outputs; use the staged URIs above for downloads and downstream tooling.
-
+`sl_summary.tsv` and `ml_summary.tsv` hold the standardized columns; `raw_summaries/` keeps the full tool-specific columns (including the single-locus frequencies derived from the multi-locus estimates). Per-population merge artifacts are computed inside the run but are **not** listed as workflow outputs.

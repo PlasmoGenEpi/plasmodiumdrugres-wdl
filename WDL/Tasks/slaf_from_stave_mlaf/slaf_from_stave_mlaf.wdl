@@ -12,8 +12,8 @@ task slaf_from_stave_mlaf {
         export TMPDIR=tmp
         set -euxo pipefail
 
-        Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/slaf_from_stave_mlaf/slaf_from_stave_mlaf.R \
-            --mlaf_input ~{mlaf_input} \
+        slaf_from_stave_mlaf \
+            --mlaf ~{mlaf_input} \
             --output ~{out}
     >>>
 

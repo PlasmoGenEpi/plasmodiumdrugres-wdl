@@ -13,7 +13,7 @@ task estimate_allele_frequency_naive {
         export TMPDIR=tmp
         set -euxo pipefail
 
-        Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/estimate_allele_frequency_naive/estimate_allele_frequency_naive.R \
+        estimate_allele_frequency_naive \
             --aa_calls ~{aa_calls} \
             --method ~{estimate_allele_frequency_naive_method} \
             --output ~{out}

@@ -15,15 +15,12 @@ task dcifer_slaf_wrapper {
   command <<<
     set -euxo pipefail
 
-    extra=""
-    if [ "~{coi_lrank}" != "null" ]; then extra="$extra --coi_lrank ~{coi_lrank}"; fi
-    if [ "~{qstart}" != "null" ]; then extra="$extra --qstart ~{qstart}"; fi
-    if [ "~{tol}" != "null" ]; then extra="$extra --tol ~{tol}"; fi
-
-    Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/dcifer_slaf_wrapper/dcifer_slaf_wrapper.R \
+    dcifer_slaf_wrapper \
       --allele_table ~{allele_table} \
       --slaf_output ~{out} \
-      $extra
+      ~{"--coi_lrank " + coi_lrank} \
+      ~{"--qstart " + qstart} \
+      ~{"--tol " + tol}
   >>>
 
   output {
@@ -39,4 +36,3 @@ task dcifer_slaf_wrapper {
     docker: docker_image
   }
 }
-

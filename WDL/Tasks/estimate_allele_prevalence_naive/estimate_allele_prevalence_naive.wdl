@@ -11,7 +11,7 @@ task estimate_allele_prevalence_naive {
   command <<<
     set -euxo pipefail
 
-    Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/estimate_allele_prevalence_naive/estimate_allele_prevalence_naive.R \
+    estimate_allele_prevalence_naive \
       --aa_calls ~{aa_calls} \
       --output ~{out}
   >>>

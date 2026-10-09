@@ -12,9 +12,9 @@ task slaf_from_mhaps_freqs {
   command <<<
     set -euxo pipefail
 
-    Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/calc_slaf_based_on_mhap_freqs/slaf_from_mhaps_freqs.R \
-      --mhaps_slaf_fnp ~{mhaps_slaf_fnp} \
-      --loci_of_interest_per_microhaps_fnp ~{loci_of_interest_per_microhaps_fnp} \
+    slaf_from_mhaps_freqs \
+      --mhaps_slaf ~{mhaps_slaf_fnp} \
+      --loci_of_interest_per_microhaps ~{loci_of_interest_per_microhaps_fnp} \
       --slaf_output ~{out}
   >>>
 
@@ -31,4 +31,3 @@ task slaf_from_mhaps_freqs {
     docker: docker_image
   }
 }
-

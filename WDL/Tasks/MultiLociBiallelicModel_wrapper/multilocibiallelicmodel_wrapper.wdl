@@ -6,6 +6,7 @@ task multilocibiallelicmodel_wrapper {
         File aa_calls
         File loci_group_table
         String docker_image
+        Int? aa_specimen_occurence_cut_off
         String out = "~{group_name}.aa_mlaf.tsv"
     }
 
@@ -13,11 +14,11 @@ task multilocibiallelicmodel_wrapper {
         export TMPDIR=tmp
         set -euxo pipefail
 
-        Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/MultiLociBiallelicModel_wrapper/MultiLociBiallelicModel_wrapper.R \
+        MultiLociBiallelicModel_wrapper \
             --aa_calls ~{aa_calls} \
-            --loci_group_table ~{loci_group_table} \
+            --loci_groups ~{loci_group_table} \
             --mlaf_output ~{out} \
-
+            ~{"--aa_sample_occurence_cut_off " + aa_specimen_occurence_cut_off}
     >>>
 
     output {
@@ -34,4 +35,3 @@ task multilocibiallelicmodel_wrapper {
         docker: docker_image
     }
 }
-

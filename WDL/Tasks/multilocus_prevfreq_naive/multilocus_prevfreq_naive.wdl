@@ -6,7 +6,8 @@ task multilocus_prevfreq_naive {
         File aa_calls
         File loci_groups
         String docker_image
-        String method = "wsaf_prop"
+        String method = "wsaf_prop" # Options: "wsaf_prop" or "presence_absence"
+        Float? wsaf_cut_off
         String mlaf_out = "~{group_name}.aa_mlaf.tsv"
         String sl_from_ml_out = "~{group_name}.aa_sl_from_ml.tsv"
     }
@@ -15,12 +16,13 @@ task multilocus_prevfreq_naive {
         export TMPDIR=tmp
         set -euxo pipefail
 
-        Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/multilocus_prevfreq_naive/multilocus_prevfreq_naive.R \
-            --aa_table ~{aa_calls} \
-            --loci_groups_input ~{loci_groups} \
-            --output_path ~{mlaf_out} \
-            --recalc_single_locus_output_path ~{sl_from_ml_out} \
-            --method ~{method}
+        multilocus_prevfreq_naive \
+            --aa_calls ~{aa_calls} \
+            --loci_groups ~{loci_groups} \
+            --output ~{mlaf_out} \
+            --single_locus_output ~{sl_from_ml_out} \
+            --method ~{method} \
+            ~{"--wsaf_cut_off " + wsaf_cut_off}
     >>>
 
     output {

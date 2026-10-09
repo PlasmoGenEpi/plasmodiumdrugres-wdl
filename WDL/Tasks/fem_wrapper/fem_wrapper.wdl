@@ -6,6 +6,7 @@ task fem_wrapper {
     File aa_calls
     File loci_group_table
     String docker_image
+    # Average complexity of infection assumed for every specimen
     Int coi = 3
     String out = "~{group_name}.aa_mlaf.tsv"
   }
@@ -13,11 +14,11 @@ task fem_wrapper {
   command <<<
     set -euxo pipefail
 
-    Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/FreqEstimationModel_wrapper/FreqEstimationModel_wrapper.R \
+    FreqEstimationModel_wrapper \
       --aa_calls ~{aa_calls} \
-      --groups ~{loci_group_table} \
-      --coi ~{coi} \
-      --mlaf_output ~{out}
+      --loci_groups ~{loci_group_table} \
+      --mlaf_output ~{out} \
+      --coi ~{coi}
   >>>
 
   output {
@@ -33,4 +34,3 @@ task fem_wrapper {
     docker: docker_image
   }
 }
-

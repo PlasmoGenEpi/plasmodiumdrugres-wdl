@@ -22,13 +22,15 @@ task concat_tables {
       --sl-from-ml-files "$sl_from_ml_list" \
       --sl-out "sl_summary.tsv" \
       --ml-out "ml_summary.tsv" \
-      --sl-from-ml-out "sl_from_ml_summary.tsv"
+      --raw-out-dir "raw_summaries"
   >>>
 
   output {
     File sl_summary = "sl_summary.tsv"
     File ml_summary = "ml_summary.tsv"
-    File sl_from_ml_summary = "sl_from_ml_summary.tsv"
+    File raw_sl_summary = "raw_summaries/raw_sl_summary.tsv"
+    File raw_ml_summary = "raw_summaries/raw_ml_summary.tsv"
+    File raw_sl_from_ml_summary = "raw_summaries/raw_sl_from_ml_summary.tsv"
   }
 
   runtime {
@@ -40,4 +42,3 @@ task concat_tables {
     docker: docker_image
   }
 }
-
