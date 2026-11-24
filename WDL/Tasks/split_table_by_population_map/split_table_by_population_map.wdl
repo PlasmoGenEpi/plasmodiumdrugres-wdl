@@ -13,6 +13,18 @@ task split_table_by_population_map {
   command <<<
     set -euxo pipefail
 
+    # Same readr type-guessing hazard as translate_loci_of_interest. Both the input table and
+    # the population map are read through this one helper, so an identifier column that looks
+    # numeric can be typed double in one file and character in the other, and the join between
+    # them then fails outright.
+    SPLIT_R=/opt/plasmodiumdrugres/bin/split_table_by_population_map.R
+    if grep -qF 'read_tsv(input_table_fnp)' "$SPLIT_R"; then
+        sed -i 's|read_tsv(input_table_fnp)|read_tsv(input_table_fnp, col_types = readr::cols(.default = readr::col_guess(), ~{identifier_col} = readr::col_character()))|' "$SPLIT_R"
+        echo "NOTE: declared ~{identifier_col} as character in ${SPLIT_R}." >&2
+    else
+        echo "NOTE: the table read is not the known unguarded form; running the script as shipped." >&2
+    fi
+
     /opt/plasmodiumdrugres/bin/split_table_by_population_map.R \
       --input_table_fnp ~{input_table} \
       --population_map ~{population_map} \

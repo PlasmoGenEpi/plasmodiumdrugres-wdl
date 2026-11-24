@@ -19,6 +19,21 @@ task translate_loci_of_interest {
         # (same pattern as mad4hatter-wdl tasks: ensure output dirs exist in the task cwd before tools run).
         mkdir -p "~{output_directory}"
 
+        # PGEcore as pinned in plasmogenepi/plasmodiumdrugres:wdl (submodule 3d0e7b2) reads the
+        # allele table with readr type guessing. vroom guesses from a sample of rows, so a cohort
+        # whose specimen names are all digits is typed double: is.character(specimen_name) then
+        # fails, and the few names that are not numbers (controls like 3D7_2) parse to NA. Raising
+        # guess_max does not help, since a cohort with no non-numeric name at all still reads as
+        # double. Declare the identifier columns instead. Remove once the image ships PGEcore's own
+        # fix (read_mhap_allele_table in R/utils-cli.R already declares specimen_name as character).
+        TRANSLATE_R=/opt/plasmodiumdrugres/bin/PGEcore/scripts/translate_loci_of_interest/translate_loci_of_interest.R
+        if grep -qF 'readr::read_tsv(arg$allele_table)' "$TRANSLATE_R"; then
+            sed -i 's|readr::read_tsv(arg$allele_table)|readr::read_tsv(arg$allele_table, col_types = readr::cols(specimen_name = readr::col_character(), target_name = readr::col_character(), seq = readr::col_character(), .default = readr::col_guess()))|' "$TRANSLATE_R"
+            echo "NOTE: declared specimen_name/target_name/seq as character in ${TRANSLATE_R}." >&2
+        else
+            echo "NOTE: the allele table read is not the known unguarded form; running the script as shipped." >&2
+        fi
+
         Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/translate_loci_of_interest/translate_loci_of_interest.R \
             --output_directory ~{output_directory} \
             --allele_table ~{allele_table} \
