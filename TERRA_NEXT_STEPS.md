@@ -8,12 +8,24 @@
 
 ## Containers and pipeline scripts
 
-There is no separate image for the WDL. Each task's `docker_image` default is the container used by the matching nf-core/plasmodiumdrugres module (see `conf/containers_docker_amd64.config` in that repo), and helper scripts are downloaded from that repo's `bin/` via the workflow input `bin_url`, pinned to a commit.
+- Estimation / PGEcore tasks use the Seqera Containers images from nf-core/plasmodiumdrugres (`conf/containers_docker_amd64.config`).
+- Tasks that need this repo's `bin/` scripts use thin helper images built from those bases:
+  - `plasmogenepi/plasmodiumdrugres-wdl:scripts-r` (from `r_tidyverse`)
+  - `plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo` (from `pmotools`)
+
+Build and push (Terra needs `linux/amd64`):
+
+```bash
+docker build --platform linux/amd64   --build-arg BASE_IMAGE=community.wave.seqera.io/library/r_tidyverse:7733a7ba430c76e1   -t plasmogenepi/plasmodiumdrugres-wdl:scripts-r .
+docker build --platform linux/amd64   --build-arg BASE_IMAGE=community.wave.seqera.io/library/pmotools:49e8a88de6f47183   -t plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo .
+docker push plasmogenepi/plasmodiumdrugres-wdl:scripts-r
+docker push plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo
+```
 
 When updating to a new nf-core/plasmodiumdrugres release:
 
-- Update the `docker_image` defaults in `WDL/Tasks/*/*.wdl` to the new module containers.
-- Update the commit in the `bin_url` default in `WDL/Workflows/plasmodiumdrugres.wdl`.
+- Update Seqera `docker_image` defaults in `WDL/Tasks/*/*.wdl` to the new module containers.
+- Refresh `bin/` from that release, update `BASE_IMAGE` digests in the build commands / Dockerfile comments, rebuild and push the two helper tags.
 
 ## Dockstore setup
 
@@ -51,5 +63,5 @@ The workflow stages its deliverables into **`gs://<workspace bucket>/<outdir>/<t
 - Use the **Job History** page to inspect failed calls.
 - For task-level debugging, check:
   - `stderr`, `stdout`, and `commandScript` in the Cromwell metadata
-- If a run fails because a helper script is missing, check that `bin_url` points at a commit of nf-core/plasmodiumdrugres that matches the task containers.
+- If a run fails because a helper script is missing, confirm the task is using `plasmogenepi/plasmodiumdrugres-wdl:scripts-r` or `:scripts-pmo` and that those tags were rebuilt after the last `bin/` change.
 

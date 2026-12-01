@@ -9,7 +9,6 @@ import "../Tasks/utils/fail.wdl" as fail_t
 
 workflow pipeline_initialisation {
   input {
-    String bin_url
     File? pmo
     File? allele_table
 
@@ -21,7 +20,6 @@ workflow pipeline_initialisation {
 
     File? targeted_reference
     File? genome_reference
-
   }
 
   Boolean has_pmo = defined(pmo)
@@ -58,7 +56,6 @@ workflow pipeline_initialisation {
   if (has_pmo) {
     call extract_allele_table_t.extract_allele_table as extract_allele_table {
       input:
-        bin_url = bin_url,
         pmo = select_first([pmo]),
         replicate_libraries = pmo_replicate_libraries
     }
@@ -98,7 +95,6 @@ workflow pipeline_initialisation {
     String pmo_population_fields_norm = sub(sub(select_first([pmo_population_fields]), "\\s*,\\s*", " "), "^\\s+|\\s+$", "")
     call extract_population_map_from_pmo_t.extract_population_map_from_pmo as extract_population_map_from_pmo {
       input:
-        bin_url = bin_url,
         pmo = select_first([pmo]),
         population_fields_space_separated = pmo_population_fields_norm,
         separator = pmo_population_separator
@@ -112,7 +108,6 @@ workflow pipeline_initialisation {
   if (defined(raw_population_assignment)) {
     call index_population_assignment_t.index_population_assignment as index_population_assignment {
       input:
-        bin_url = bin_url,
         population_map = select_first([raw_population_assignment])
     }
   }

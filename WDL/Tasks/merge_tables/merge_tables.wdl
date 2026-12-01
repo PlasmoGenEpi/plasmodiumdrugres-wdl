@@ -9,11 +9,7 @@ task merge_tables {
     File slaf
     File? mlaf
     File? sl_from_ml
-    String docker_image = "community.wave.seqera.io/library/r_tidyverse:7733a7ba430c76e1"
-    # nf-core/plasmodiumdrugres bin/ directory (raw GitHub URL at a pinned commit)
-    String bin_url
-    File merge_script = "~{bin_url}/merge_tables.R"
-    File add_population_script = "~{bin_url}/add_population_column.R"
+    String docker_image = "plasmogenepi/plasmodiumdrugres-wdl:scripts-r"
   }
 
   command <<<
@@ -26,7 +22,7 @@ task merge_tables {
       true_population="~{pop_index}"
     fi
 
-    Rscript ~{merge_script} \
+    Rscript /opt/plasmodiumdrugres/bin/merge_tables.R \
       --freq_table ~{slaf} \
       --population "${true_population}" \
       --prev_table ~{allele_prev} \
@@ -34,7 +30,7 @@ task merge_tables {
 
     mlaf_table="~{mlaf}"
     if [ -n "${mlaf_table}" ]; then
-      Rscript ~{add_population_script} \
+      Rscript /opt/plasmodiumdrugres/bin/add_population_column.R \
         --table "${mlaf_table}" \
         --population "${true_population}" \
         --output "~{pop_index}.ml_summary.tsv"
@@ -44,7 +40,7 @@ task merge_tables {
 
     sl_from_ml_table="~{sl_from_ml}"
     if [ -n "${sl_from_ml_table}" ]; then
-      Rscript ~{add_population_script} \
+      Rscript /opt/plasmodiumdrugres/bin/add_population_column.R \
         --table "${sl_from_ml_table}" \
         --population "${true_population}" \
         --output "~{pop_index}.sl_from_ml_summary.tsv"

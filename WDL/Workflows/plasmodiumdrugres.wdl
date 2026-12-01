@@ -48,10 +48,6 @@ workflow plasmodiumdrugres {
 
      String outdir = "output"
 
-     # Helper scripts are taken from the nf-core pipeline's bin/ at this commit; tasks run in the
-     # same per-module containers as nf-core/plasmodiumdrugres, so update both together.
-     String bin_url = "https://raw.githubusercontent.com/nf-core/plasmodiumdrugres/a333327a245ccb3c0f1a37167a7afe670c35894e/bin"
-
      # Optional: Terra workspace bucket id (e.g. fc-… from gs://fc-…/…). Use when Cromwell
      # localizes File paths and auto-detection from gs:// no longer applies.
      String? workspace_bucket
@@ -97,7 +93,6 @@ workflow plasmodiumdrugres {
 
    call pipeline_initialisation_wf.pipeline_initialisation as t_001_init {
      input:
-       bin_url = bin_url,
        pmo = pmo,
        allele_table = allele_table,
        panel_info_bed = panel_info_bed,
@@ -125,7 +120,6 @@ workflow plasmodiumdrugres {
    if (t_001_init.has_population_assignment) {
      call split_table_by_population_map_t.split_table_by_population_map as t_003_split_aa {
        input:
-         bin_url = bin_url,
          input_table = t_002_translate_loci.translate_loci_of_interest_output_collapsed_o,
          population_map = select_first([t_001_init.population_assignment_final]),
          output_stub = ".collapsed_amino_acid_calls.tsv.gz"
@@ -134,7 +128,6 @@ workflow plasmodiumdrugres {
      if (slaf_method == "mhaps_freq") {
        call split_table_by_population_map_t.split_table_by_population_map as t_004_split_allele {
          input:
-           bin_url = bin_url,
            input_table = t_001_init.allele_table_final,
            population_map = select_first([t_001_init.population_assignment_final]),
            output_stub = ".allele_table.tsv.gz",
@@ -201,7 +194,6 @@ workflow plasmodiumdrugres {
 
    call merge_and_concat_wf.merge_and_concat as t_merge_concat {
      input:
-       bin_url = bin_url,
        population_indices = population_indices,
        population_index_lookup = t_001_init.population_index_lookup,
        allele_prev_files = t_prev.allele_prevalence,

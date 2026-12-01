@@ -3,10 +3,7 @@ version 1.0
 task extract_population_map_from_pmo {
   input {
     File pmo
-    String docker_image = "community.wave.seqera.io/library/pmotools:49e8a88de6f47183"
-    # nf-core/plasmodiumdrugres bin/ directory (raw GitHub URL at a pinned commit)
-    String bin_url
-    File population_map_script = "~{bin_url}/specimen_info_to_population_map.py"
+    String docker_image = "plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo"
     String population_fields_space_separated
     String separator = "_"
     String out = "population_map.tsv"
@@ -19,7 +16,7 @@ task extract_population_map_from_pmo {
       --file ~{pmo} \
       --output specimen_meta_table.tsv
 
-    python3 ~{population_map_script} \
+    python3 /opt/plasmodiumdrugres/bin/specimen_info_to_population_map.py \
       --specimen-info specimen_meta_table.tsv \
       --output ~{out} \
       --fields ~{population_fields_space_separated} \
@@ -39,4 +36,3 @@ task extract_population_map_from_pmo {
     docker: docker_image
   }
 }
-

@@ -21,5 +21,7 @@ The workflow returns **`gs://` URIs** for the summaries, raw summaries, translat
 | Path | Purpose |
 |------|---------|
 | `WDL/Workflows/plasmodiumdrugres.wdl` | Main workflow |
+| `bin/` | Helper scripts baked into the `scripts-r` / `scripts-pmo` images |
+| `Dockerfile` | Thin helper images (Seqera base + `bin/`) |
 | `PLASMODIUMDRUGRES_INTERFACE.md` | User-facing inputs and outputs |
 | `TERRA_NEXT_STEPS.md` | Maintainer notes (GitHub, DockerHub, Dockstore setup) |

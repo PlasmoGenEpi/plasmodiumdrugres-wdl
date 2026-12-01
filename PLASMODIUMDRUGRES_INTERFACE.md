@@ -9,7 +9,7 @@ This document defines the **user-facing inputs and outputs** for the WDL impleme
 - Workflow wiring / branching: `workflows/plasmodiumdrugres.nf`
 - Input validation and PMO/population-field normalization: `subworkflows/local/utils_nfcore_plasmodiumdrugres_pipeline/main.nf`
 
-Each task runs in the same container as the matching Nextflow module (the Seqera Containers `community.wave.seqera.io/library/...` images), and helper scripts are localized from the Nextflow repository's `bin/` directory at a pinned commit (`bin_url`), so both pipelines produce equivalent results.
+Estimation tasks use the same Seqera Containers images as the matching nf-core/plasmodiumdrugres modules. Tasks that need this repo's helper scripts run in thin images (`plasmogenepi/plasmodiumdrugres-wdl:scripts-r` and `:scripts-pmo`) that layer `bin/` onto those Seqera bases, so both pipelines produce equivalent results.
 
 ## Inputs
 
@@ -85,9 +85,9 @@ Behavior (parity target):
 - **`dcifer_slaf_wrapper_qstart`** (`Float?`, default `null`; script default `0.5`)
 - **`dcifer_slaf_wrapper_tol`** (`Float?`, default `null`; script default `1e-4`)
 
-### Pipeline code
+### Containers
 
-- **`bin_url`** (`String`, default: raw GitHub URL of nf-core/plasmodiumdrugres `bin/` at the pinned commit): where helper scripts are downloaded from. Only change this together with the task container images.
+Helper scripts under `bin/` are baked into `plasmogenepi/plasmodiumdrugres-wdl:scripts-r` (R/tidyverse tasks) and `:scripts-pmo` (PMO/Python tasks). Rebuild those tags when `bin/` or the underlying Seqera base images change.
 
 ### Output directory convention
 

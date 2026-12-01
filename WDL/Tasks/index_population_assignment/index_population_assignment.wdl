@@ -3,16 +3,14 @@ version 1.0
 task index_population_assignment {
   input {
     File population_map
-    String docker_image = "community.wave.seqera.io/library/r_tidyverse:7733a7ba430c76e1"
-    # nf-core/plasmodiumdrugres bin/ directory (raw GitHub URL at a pinned commit)
-    String bin_url
-    File index_script = "~{bin_url}/index_population_assignment.R"
+    # Seqera r_tidyverse image + this repo's bin/
+    String docker_image = "plasmogenepi/plasmodiumdrugres-wdl:scripts-r"
   }
 
   command <<<
     set -euxo pipefail
 
-    Rscript ~{index_script} \
+    Rscript /opt/plasmodiumdrugres/bin/index_population_assignment.R \
       --population_map ~{population_map} \
       --population_col population \
       --identifier_col specimen_name \
