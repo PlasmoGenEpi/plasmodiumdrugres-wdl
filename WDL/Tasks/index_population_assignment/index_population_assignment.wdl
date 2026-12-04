@@ -3,7 +3,7 @@ version 1.0
 task index_population_assignment {
   input {
     File population_map
-    # Seqera r_tidyverse image + this repo's bin/
+    # Seqera tidyverse_tables image + this repo's bin/
     String docker_image = "plasmogenepi/plasmodiumdrugres-wdl:scripts-r"
   }
 

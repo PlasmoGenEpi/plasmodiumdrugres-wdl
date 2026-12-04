@@ -3,7 +3,7 @@ version 1.0
 task extract_panel_info_to_bed {
   input {
     File pmo
-    String docker_image = "community.wave.seqera.io/library/pmotools:49e8a88de6f47183"
+    String docker_image = "community.wave.seqera.io/library/pmotools:b396e7b3d4cedca6"
     Boolean add_ref_seqs = false
     String out = "panel_info.bed"
   }

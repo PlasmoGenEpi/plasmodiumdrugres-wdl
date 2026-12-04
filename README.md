@@ -1,6 +1,6 @@
 # plasmodiumdrugres (WDL)
 
-This pipeline is a WDL replicate of the Nextflow [nf-core/plasmodiumdrugres](https://github.com/nf-core/plasmodiumdrugres) pipeline (v1.0.0). Inputs, outputs, and methods match the Nextflow version and both produce equivalent results on the same data; see [PLASMODIUMDRUGRES_INTERFACE.md](PLASMODIUMDRUGRES_INTERFACE.md) for the WDL input contract (also shown on the Dockstore workflow page).
+This pipeline is a WDL replicate of the Nextflow [nf-core/plasmodiumdrugres](https://github.com/nf-core/plasmodiumdrugres) pipeline (aligned to the PGEcore 0.2.0 / pmotools 1.2.1 tip). Inputs, outputs, and methods match the Nextflow version and both produce equivalent results on the same data; see [PLASMODIUMDRUGRES_INTERFACE.md](PLASMODIUMDRUGRES_INTERFACE.md) for the WDL input contract (also shown on the Dockstore workflow page).
 
 It estimates single- and multi-locus allele frequencies at drug-resistance loci from PMO or allele-table input, and is intended for running on **Terra** via **Dockstore**.
 

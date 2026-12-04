@@ -4,7 +4,7 @@ task add_ref_seqs_with_fasta {
     input {
         File ref_bed
         File fasta
-        String docker_image = "community.wave.seqera.io/library/add_ref_seqs_biostrings:18ac1e5b6fdf043b"
+        String docker_image = "community.wave.seqera.io/library/add_ref_seqs_biostrings:d01d72c23bec9e6c"
         String out_bed = "ref_bed_with_seqs.bed"
     }
 
@@ -39,7 +39,7 @@ task add_ref_seqs_with_genome {
     input {
         File ref_bed
         File genome
-        String docker_image = "community.wave.seqera.io/library/add_ref_seqs_biostrings:18ac1e5b6fdf043b"
+        String docker_image = "community.wave.seqera.io/library/add_ref_seqs_biostrings:d01d72c23bec9e6c"
         String out_bed = "ref_bed_with_seqs.bed"
     }
 

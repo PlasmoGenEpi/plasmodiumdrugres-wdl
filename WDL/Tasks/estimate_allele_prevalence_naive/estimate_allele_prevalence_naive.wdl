@@ -4,7 +4,7 @@ task estimate_allele_prevalence_naive {
   input {
     String group_name
     File aa_calls
-    String docker_image = "community.wave.seqera.io/library/pgecore:e9024a6dc6e9a694"
+    String docker_image = "community.wave.seqera.io/library/pgecore:7027edf49864476b"
     String out = "~{group_name}.allele_prev.tsv"
   }
 

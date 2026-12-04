@@ -4,7 +4,7 @@ task estimate_allele_frequency_naive {
     input {
         String group_name
         File aa_calls
-        String docker_image = "community.wave.seqera.io/library/pgecore:e9024a6dc6e9a694"
+        String docker_image = "community.wave.seqera.io/library/pgecore:7027edf49864476b"
         String estimate_allele_frequency_naive_method = "read_count_prop" # Options: "read_count_prop" or "presence_absence"
         String out = "~{group_name}.aa_slaf.tsv"
     }

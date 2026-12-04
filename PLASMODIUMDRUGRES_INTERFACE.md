@@ -1,6 +1,6 @@
 # PlasmodiumDrugRes WDL interface (parity with Nextflow)
 
-This document defines the **user-facing inputs and outputs** for the WDL implementation of the `plasmodiumdrugres` pipeline, and how these map to [nf-core/plasmodiumdrugres](https://github.com/nf-core/plasmodiumdrugres) v1.0.0.
+This document defines the **user-facing inputs and outputs** for the WDL implementation of the `plasmodiumdrugres` pipeline, and how these map to [nf-core/plasmodiumdrugres](https://github.com/nf-core/plasmodiumdrugres) (dev tip matching the PGEcore 0.2.0 / pmotools 1.2.1 bump).
 
 **Source of truth (Nextflow)**:
 
@@ -22,15 +22,15 @@ Provide **exactly one** of:
 
 ### Required files
 
-- **`loci_of_interest_bed`** (`File`): BED of loci of interest (single-locus estimates are computed at these loci).
+- **`loci_of_interest_bed`** (`File`): BED of loci of interest (single-locus estimates are computed at these loci). Required columns: `#chrom`, `start`, `end`, `strand`, `gene_id`, `aa_position`. Each locus must span 3 bases (`end - start == 3`). `name`, `length`, and `gene` are optional.
 
 ### Optional files
 
-- **`loci_groups`** (`File?`): TSV defining multi-locus groups. Multi-locus estimates are only computed when this is provided; otherwise `ml_summary.tsv` is header-only.
+- **`loci_groups`** (`File?`): TSV defining multi-locus groups (`group_id`, `gene_id`, `aa_position`). Multi-locus estimates are only computed when this is provided; otherwise `ml_summary.tsv` is header-only.
 
 ### Required iff using `allele_table`
 
-- **`panel_info_bed`** (`File`): BED defining panel target coordinates and reference sequences.
+- **`panel_info_bed`** (`File`): BED defining panel target coordinates and reference sequences. Required columns: `#chrom`, `start`, `end`, `target_name`, `length`, `strand`, `ref_seq`.
 
 ### Optional grouping / population splitting
 
@@ -80,6 +80,7 @@ Behavior (parity target):
 - **`translate_loci_extra_args`** (`String`, default `""`)
 - **`mlbm_wrapper_aa_specimen_occurence_cut_off`** (`Int?`, default `null`; script default `0`)
 - **`fem_coi`** (`Int`, default `3`): average complexity of infection assumed for every specimen by FEM.
+- **`fem_seed`** (`Int`, default `1`): RNG seed for FreqEstimationModel when `mlaf_method` is `FEM` (written into the FEM convergence summary).
 - **`naive_multilocus_wsaf_cut_off`** (`Float?`, default `null`; script default `0.70`)
 - **`dcifer_slaf_wrapper_coi_lrank`** (`Int?`, default `null`; script default `2`)
 - **`dcifer_slaf_wrapper_qstart`** (`Float?`, default `null`; script default `0.5`)

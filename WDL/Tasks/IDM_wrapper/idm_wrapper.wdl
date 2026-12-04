@@ -4,7 +4,7 @@ task idm_wrapper {
     input {
         String group_name
         File aa_calls
-        String docker_image = "community.wave.seqera.io/library/idm_wrapper:1a9e1a40d75bade3"
+        String docker_image = "community.wave.seqera.io/library/idm_wrapper:d5932b119a13eaf4"
         String slaf_output = "~{group_name}.aa_slaf.tsv"
     }
 

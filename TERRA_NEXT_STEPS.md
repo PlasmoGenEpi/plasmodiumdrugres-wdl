@@ -10,14 +10,14 @@
 
 - Estimation / PGEcore tasks use the Seqera Containers images from nf-core/plasmodiumdrugres (`conf/containers_docker_amd64.config`).
 - Tasks that need this repo's `bin/` scripts use thin helper images built from those bases:
-  - `plasmogenepi/plasmodiumdrugres-wdl:scripts-r` (from `r_tidyverse`)
-  - `plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo` (from `pmotools`)
+  - `plasmogenepi/plasmodiumdrugres-wdl:scripts-r` (from Seqera `tidyverse_tables`)
+  - `plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo` (from Seqera `pmotools`)
 
 Build and push (Terra needs `linux/amd64`):
 
 ```bash
-docker build --platform linux/amd64   --build-arg BASE_IMAGE=community.wave.seqera.io/library/r_tidyverse:7733a7ba430c76e1   -t plasmogenepi/plasmodiumdrugres-wdl:scripts-r .
-docker build --platform linux/amd64   --build-arg BASE_IMAGE=community.wave.seqera.io/library/pmotools:49e8a88de6f47183   -t plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo .
+docker build --platform linux/amd64   --build-arg BASE_IMAGE=community.wave.seqera.io/library/tidyverse_tables:c07d709009059eb9   -t plasmogenepi/plasmodiumdrugres-wdl:scripts-r .
+docker build --platform linux/amd64   --build-arg BASE_IMAGE=community.wave.seqera.io/library/pmotools:b396e7b3d4cedca6   -t plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo .
 docker push plasmogenepi/plasmodiumdrugres-wdl:scripts-r
 docker push plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo
 ```

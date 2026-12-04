@@ -17,7 +17,7 @@ task merge_tables {
 
     lookup="~{population_index_lookup}"
     if [ -n "${lookup}" ] && [ -s "${lookup}" ]; then
-      true_population=$(awk -F'\t' -v idx="~{pop_index}" '$1==idx {print $2; exit}' "${lookup}")
+      true_population=$(awk -F'\t' -v idx="~{pop_index}" '$1==idx {gsub(/\r/, "", $2); print $2; exit}' "${lookup}")
     else
       true_population="~{pop_index}"
     fi

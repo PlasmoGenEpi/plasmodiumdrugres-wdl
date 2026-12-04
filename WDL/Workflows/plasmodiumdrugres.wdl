@@ -41,6 +41,7 @@ workflow plasmodiumdrugres {
 
      Int? mlbm_wrapper_aa_specimen_occurence_cut_off
      Int fem_coi = 3
+     Int fem_seed = 1
      Float? naive_multilocus_wsaf_cut_off
      Int? dcifer_slaf_wrapper_coi_lrank
      Float? dcifer_slaf_wrapper_qstart
@@ -160,7 +161,8 @@ workflow plasmodiumdrugres {
            naive_mlaf_method = naive_mlaf_method,
            naive_multilocus_wsaf_cut_off = naive_multilocus_wsaf_cut_off,
            mlbm_wrapper_aa_specimen_occurence_cut_off = mlbm_wrapper_aa_specimen_occurence_cut_off,
-           fem_coi = fem_coi
+           fem_coi = fem_coi,
+           fem_seed = fem_seed
        }
      }
 
