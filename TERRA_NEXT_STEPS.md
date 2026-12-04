@@ -50,9 +50,12 @@ See `PLASMODIUMDRUGRES_INTERFACE.md` for the input contract. Key rules:
 - Provide **exactly one** of `pmo` or `allele_table`.
 - Always provide `loci_of_interest_bed`; provide `loci_groups` for multi-locus estimates.
 - If using `allele_table`, also provide `panel_info_bed`.
-- To run per-population, provide either:
+- To run per-population, provide one of:
   - `population_assignment`, or
+  - `specimen_metadata` with `population_fields` (a blank requested column stops the run), or
   - `pmo_population_fields` (with `pmo`)
+- A provided `population_assignment` file overrides specimen metadata. Leave `specimen_metadata` and `population_fields` unset to keep the previous inputs, including on local Cromwell.
+- Optional Terra snapshot: set `workspace_name` and `workspace_namespace` to export the specimen table and keep a copy of the input call table. Omit `workspace_name` and that task is skipped.
 
 ### 3) Outputs
 

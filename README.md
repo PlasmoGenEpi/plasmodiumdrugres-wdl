@@ -9,7 +9,7 @@ It estimates single- and multi-locus allele frequencies at drug-resistance loci 
 - Provide **exactly one** of `pmo` or `allele_table`.
 - Always provide `loci_of_interest_bed`. Provide `loci_groups` to get multi-locus estimates.
 - If using `allele_table`, also provide `panel_info_bed`.
-- For per-population results, provide `population_assignment` or (PMO mode only) `pmo_population_fields`.
+- For per-population results, provide `population_assignment`, or `specimen_metadata` with `population_fields`, or (PMO mode only) `pmo_population_fields`. Leave the new inputs unset to keep the previous file inputs.
 - Optional: `mlaf_method` (`naive`, `MLBM`, `FEM`) and `slaf_method` (`naive`, `IDM`, `mhaps_freq`); defaults match the Nextflow pipeline.
 
 ## Outputs

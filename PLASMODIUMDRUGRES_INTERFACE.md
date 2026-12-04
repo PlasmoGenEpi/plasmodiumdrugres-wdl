@@ -41,14 +41,20 @@ You can run either:
 
 Inputs controlling this:
 
-- **`population_assignment`** (`File?`): TSV mapping `specimen_name` → `population`. Specimens not in this file are excluded from all outputs and listed in `unassigned_specimens.txt`.
-- **`pmo_population_fields`** (`String?`, default `null`): comma-separated list of PMO specimen metadata fields; used **only** when `pmo` is provided and `population_assignment` is not provided.
-- **`pmo_population_separator`** (`String`, default `_`): join string used when building the population label from `pmo_population_fields`.
+- **`population_assignment`** (`File?`): TSV mapping `specimen_name` → `population`. Specimens not in this file are excluded from all outputs and listed in `unassigned_specimens.txt`. When this file is provided it is used as-is, including on local Cromwell.
+- **`specimen_metadata`** (`File?`): TSV of specimen rows. Used only with a non-empty `population_fields` list, and only when `population_assignment` is not provided. The id column is the first of `specimen_name`, `specimen_id`, or `entity:specimen_id` (a Terra entity export).
+- **`population_fields`** (`String?`): comma-separated specimen-metadata columns, for example `collection_country` or `collection_country,collection_date`. Empty or omitted means one population. A blank value in a requested column stops the run and names those specimens. The task writes `population_assignment` with columns `specimen_name` and `population`, joining the columns with `pmo_population_separator`.
+- **`pmo_population_fields`** (`String?`, default `null`): comma-separated list of PMO specimen metadata fields; used **only** when `pmo` is provided and neither `population_assignment` nor the specimen-metadata path above was used.
+- **`pmo_population_separator`** (`String`, default `_`): join string used when building the population label from `population_fields` or `pmo_population_fields`.
 - **`population_label`** (`String`, default `pop1`): used only when no population assignment is available.
 
-**Branching rule (parity target)**:
+**Branching rule**:
 
-- `has_population_assignment = (population_assignment is provided) OR (pmo is provided AND pmo_population_fields is provided)`
+- An explicit `population_assignment` file wins.
+- Otherwise, if `specimen_metadata` and a non-empty `population_fields` are both set, the workflow builds `population_assignment` before the rest of the pipeline.
+- Otherwise `has_population_assignment = (pmo is provided AND pmo_population_fields is provided)`.
+- If `population_fields` is non-empty and both `specimen_metadata` and `population_assignment` are omitted, the run stops.
+- Omitting `specimen_metadata` and `population_fields` leaves the previous file inputs unchanged, including on local Cromwell. Frequency methods are unchanged.
 
 ### PMO options
 
@@ -102,6 +108,8 @@ On **Terra**, the workflow exposes its outputs as **`String` URIs** from the sta
 
 Optional input **`workspace_bucket`** (`String?`): set to the workspace bucket id (e.g. `fc-15e572f9-33a3-4a1e-8534-099df773bfbf`, no `gs://` prefix) if your backend localizes files before WDL evaluates paths and automatic `gs://fc-…` detection fails—then GCS staging is forced.
 
+Optional Terra snapshot inputs **`workspace_name`** and **`workspace_namespace`** (`String?`). The export task runs only when `workspace_name` is non-blank. `workspace_namespace` (the Terra billing project / workspace namespace) is required in that case. The task reads the `specimen` entity table from the FireCloud API and copies the input call table (the `allele_table` when that input is set, otherwise the `pmo`) to a new output file. Omit `workspace_name` on local Cromwell; the task is not started and the other outputs are unchanged.
+
 `outdir` must be alphanumeric plus `_` or `-` only (validated at workflow start).
 
 Workflow output names (each value is a `gs://…` path to the file):
@@ -117,5 +125,7 @@ Workflow output names (each value is a `gs://…` path to the file):
 - **`loci_of_interest_for_target_for_microhap`** → `translated_loci/loci_of_interest_for_target_for_microhap.tsv.gz`
 - **`unassigned_specimens`** → `unassigned_specimens.txt` (empty string when every specimen was assigned a population)
 - **`n_unassigned_specimens`** (`Int`): number of specimens excluded because they were missing from the population assignment
+- **`specimen_table`** (`File?`): Terra `specimen` entity TSV. Null unless `workspace_name` and `workspace_namespace` are set.
+- **`call_table_snapshot`** (`File?`): copy of the input call table from the same Terra-only task. Null unless that task runs, so an analysis set can keep the calls this run used.
 
 `sl_summary.tsv` and `ml_summary.tsv` hold the standardized columns; `raw_summaries/` keeps the full tool-specific columns (including the single-locus frequencies derived from the multi-locus estimates). Per-population merge artifacts are computed inside the run but are **not** listed as workflow outputs.

@@ -9,6 +9,8 @@ import "../Subworkflows/merge_and_concat.wdl" as merge_and_concat_wf
 import "../Tasks/split_table_by_population_map/split_table_by_population_map.wdl" as split_table_by_population_map_t
 import "../Tasks/move_outputs/move_outputs.wdl" as move_outputs_t
 import "../Tasks/utils/fail.wdl" as fail_t
+import "../Tasks/build_population_assignment/build_population_assignment.wdl" as build_population_assignment_t
+import "../Tasks/export_analysis_snapshot/export_analysis_snapshot.wdl" as export_analysis_snapshot_t
 
 workflow plasmodiumdrugres {
    input {
@@ -28,6 +30,12 @@ workflow plasmodiumdrugres {
      String pmo_population_separator = "_"
      String pmo_replicate_libraries = "combine"
      String population_label = "pop1"
+
+     # Optional. A non-empty population_fields list builds population_assignment
+     # from this TSV. An explicit population_assignment file overrides it.
+     # Omit both to keep today's file inputs.
+     File? specimen_metadata
+     String? population_fields
 
      File? targeted_reference
      File? genome_reference
@@ -52,6 +60,11 @@ workflow plasmodiumdrugres {
      # Optional: Terra workspace bucket id (e.g. fc-… from gs://fc-…/…). Use when Cromwell
      # localizes File paths and auto-detection from gs:// no longer applies.
      String? workspace_bucket
+
+     # Terra-only snapshot. Omit workspace_name on local Cromwell.
+     # workspace_namespace is required when workspace_name is set.
+     String? workspace_name
+     String? workspace_namespace
    }
 
    String outdir_sanitized = sub(outdir, "^[A-Za-z0-9_-]+$", "MATCH")
@@ -92,12 +105,56 @@ workflow plasmodiumdrugres {
      }
    }
 
+   # Empty or omitted population_fields is one population. A provided
+   # population_assignment file overrides specimen metadata.
+   String population_fields_or_empty = select_first([population_fields, ""])
+   String population_fields_compact = sub(population_fields_or_empty, "[\\s,]+", "")
+   Boolean population_fields_requested = population_fields_compact != ""
+   String workspace_name_or_empty = select_first([workspace_name, ""])
+   String workspace_namespace_or_empty = select_first([workspace_namespace, ""])
+   Boolean workspace_name_provided = sub(workspace_name_or_empty, "\\s+", "") != ""
+   Boolean workspace_namespace_provided = sub(workspace_namespace_or_empty, "\\s+", "") != ""
+
+   if (population_fields_requested && !defined(specimen_metadata) && !defined(population_assignment)) {
+     call fail_t.fail as population_fields_missing_metadata {
+       input:
+         message = "ERROR: population_fields is set but specimen_metadata is not, and no population_assignment file was provided. Provide specimen_metadata, provide population_assignment, or leave population_fields empty for one population."
+     }
+   }
+
+   if (workspace_name_provided && !workspace_namespace_provided) {
+     call fail_t.fail as workspace_namespace_missing {
+       input:
+         message = "ERROR: workspace_namespace is required when workspace_name is set. Omit workspace_name to skip the Terra specimen-table export."
+     }
+   }
+
+   if (defined(specimen_metadata) && population_fields_requested && !defined(population_assignment)) {
+     call build_population_assignment_t.build_population_assignment as t_000_build_population {
+       input:
+         specimen_metadata = select_first([specimen_metadata]),
+         population_fields = population_fields_or_empty,
+         separator = pmo_population_separator
+     }
+   }
+
+   File? population_assignment_resolved = if defined(population_assignment) then population_assignment else t_000_build_population.population_assignment
+
+   if (workspace_name_provided && workspace_namespace_provided && (defined(allele_table) || defined(pmo))) {
+     call export_analysis_snapshot_t.export_analysis_snapshot as t_snapshot {
+       input:
+         workspace_name = workspace_name_or_empty,
+         workspace_namespace = workspace_namespace_or_empty,
+         call_table = select_first([allele_table, pmo])
+     }
+   }
+
    call pipeline_initialisation_wf.pipeline_initialisation as t_001_init {
      input:
        pmo = pmo,
        allele_table = allele_table,
        panel_info_bed = panel_info_bed,
-       population_assignment = population_assignment,
+       population_assignment = population_assignment_resolved,
        pmo_population_fields = pmo_population_fields,
        pmo_population_separator = pmo_population_separator,
        pmo_replicate_libraries = pmo_replicate_libraries,
@@ -240,5 +297,8 @@ workflow plasmodiumdrugres {
      # Empty when every specimen was found in the population assignment
      String unassigned_specimens = t_move_outputs.unassigned_specimens_uri
      Int n_unassigned_specimens = select_first([t_003_split_aa.n_unassigned, 0])
+     # Present only when workspace_name and workspace_namespace are set.
+     File? specimen_table = t_snapshot.specimen_table
+     File? call_table_snapshot = t_snapshot.call_table_snapshot
    }
 }
