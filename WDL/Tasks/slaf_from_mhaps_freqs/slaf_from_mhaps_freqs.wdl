@@ -5,16 +5,18 @@ task slaf_from_mhaps_freqs {
     String group_name
     File mhaps_slaf_fnp
     File loci_of_interest_per_microhaps_fnp
-    String docker_image
+    String docker_image = "community.wave.seqera.io/library/pgecore:7027edf49864476b"
     String out = "~{group_name}.slaf.tsv"
   }
 
   command <<<
     set -euxo pipefail
 
-    Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/calc_slaf_based_on_mhap_freqs/slaf_from_mhaps_freqs.R \
-      --mhaps_slaf_fnp ~{mhaps_slaf_fnp} \
-      --loci_of_interest_per_microhaps_fnp ~{loci_of_interest_per_microhaps_fnp} \
+    export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
+
+    slaf_from_mhaps_freqs \
+      --mhaps_slaf ~{mhaps_slaf_fnp} \
+      --loci_of_interest_per_microhaps ~{loci_of_interest_per_microhaps_fnp} \
       --slaf_output ~{out}
   >>>
 
@@ -31,4 +33,3 @@ task slaf_from_mhaps_freqs {
     docker: docker_image
   }
 }
-

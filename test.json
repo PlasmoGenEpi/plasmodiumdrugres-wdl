@@ -6,6 +6,5 @@
   "plasmodiumdrugres.population_label": "pop1",
   "plasmodiumdrugres.mlaf_method": "naive",
   "plasmodiumdrugres.slaf_method": "naive",
-  "plasmodiumdrugres.outdir": "output",
-  "plasmodiumdrugres.docker_image": "plasmogenepi/plasmodiumdrugres:wdl"
+  "plasmodiumdrugres.outdir": "output"
 }

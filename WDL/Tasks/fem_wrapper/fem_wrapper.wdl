@@ -5,23 +5,32 @@ task fem_wrapper {
     String group_name
     File aa_calls
     File loci_group_table
-    String docker_image
+    String docker_image = "community.wave.seqera.io/library/fem_wrapper:9de2d0a72cd7a4d4"
+    # Average complexity of infection assumed for every specimen
     Int coi = 3
+    # RNG seed for FreqEstimationModel (PGEcore 0.2.0); default 1 matches Nextflow
+    Int seed = 1
     String out = "~{group_name}.aa_mlaf.tsv"
+    String convergence_out = "~{group_name}.convergence_summary.tsv"
   }
 
   command <<<
     set -euxo pipefail
 
-    Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/FreqEstimationModel_wrapper/FreqEstimationModel_wrapper.R \
+    export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
+
+    FreqEstimationModel_wrapper \
       --aa_calls ~{aa_calls} \
-      --groups ~{loci_group_table} \
+      --loci_groups ~{loci_group_table} \
+      --mlaf_output ~{out} \
+      --convergence_summary_output ~{convergence_out} \
       --coi ~{coi} \
-      --mlaf_output ~{out}
+      --seed ~{seed}
   >>>
 
   output {
     File mlaf = "~{out}"
+    File convergence_summary = "~{convergence_out}"
   }
 
   runtime {
@@ -33,4 +42,3 @@ task fem_wrapper {
     docker: docker_image
   }
 }
-

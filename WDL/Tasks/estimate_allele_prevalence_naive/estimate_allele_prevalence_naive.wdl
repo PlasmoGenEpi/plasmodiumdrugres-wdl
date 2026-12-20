@@ -4,14 +4,16 @@ task estimate_allele_prevalence_naive {
   input {
     String group_name
     File aa_calls
-    String docker_image
+    String docker_image = "community.wave.seqera.io/library/pgecore:7027edf49864476b"
     String out = "~{group_name}.allele_prev.tsv"
   }
 
   command <<<
     set -euxo pipefail
 
-    Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/estimate_allele_prevalence_naive/estimate_allele_prevalence_naive.R \
+    export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
+
+    estimate_allele_prevalence_naive \
       --aa_calls ~{aa_calls} \
       --output ~{out}
   >>>

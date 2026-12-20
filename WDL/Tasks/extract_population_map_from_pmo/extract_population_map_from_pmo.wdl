@@ -3,7 +3,7 @@ version 1.0
 task extract_population_map_from_pmo {
   input {
     File pmo
-    String docker_image
+    String docker_image = "plasmogenepi/plasmodiumdrugres-wdl:scripts-pmo"
     String population_fields_space_separated
     String separator = "_"
     String out = "population_map.tsv"
@@ -36,4 +36,3 @@ task extract_population_map_from_pmo {
     docker: docker_image
   }
 }
-

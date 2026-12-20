@@ -20,9 +20,6 @@ for dirpath, _, filenames in os.walk(root):
     for fn in filenames:
         if fn.endswith(".wdl"):
             full=os.path.join(dirpath, fn)
-            # Retired/unmaintained workflow: validation currently fails due to stale callables.
-            if full.endswith("WDL/Workflows/plasmodiumdrugres_task_testing.wdl"):
-                continue
             paths.append(full)
 for p in sorted(paths):
     print(p)

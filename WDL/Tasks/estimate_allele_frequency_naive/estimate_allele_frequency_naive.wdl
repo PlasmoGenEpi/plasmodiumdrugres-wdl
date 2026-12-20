@@ -4,7 +4,7 @@ task estimate_allele_frequency_naive {
     input {
         String group_name
         File aa_calls
-        String docker_image
+        String docker_image = "community.wave.seqera.io/library/pgecore:7027edf49864476b"
         String estimate_allele_frequency_naive_method = "read_count_prop" # Options: "read_count_prop" or "presence_absence"
         String out = "~{group_name}.aa_slaf.tsv"
     }
@@ -13,7 +13,9 @@ task estimate_allele_frequency_naive {
         export TMPDIR=tmp
         set -euxo pipefail
 
-        Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/estimate_allele_frequency_naive/estimate_allele_frequency_naive.R \
+        export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
+
+        estimate_allele_frequency_naive \
             --aa_calls ~{aa_calls} \
             --method ~{estimate_allele_frequency_naive_method} \
             --output ~{out}

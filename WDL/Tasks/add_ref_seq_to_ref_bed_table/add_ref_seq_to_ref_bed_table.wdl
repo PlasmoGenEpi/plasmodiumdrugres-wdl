@@ -4,18 +4,20 @@ task add_ref_seqs_with_fasta {
     input {
         File ref_bed
         File fasta
-        String docker_image
-        String out_bed = "output_withRefSeqs.bed"
+        String docker_image = "community.wave.seqera.io/library/add_ref_seqs_biostrings:d01d72c23bec9e6c"
+        String out_bed = "ref_bed_with_seqs.bed"
     }
 
     command <<<
         export TMPDIR=tmp
         set -euxo pipefail
 
-        Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/add_ref_seq_to_ref_bed_table/add_ref_seqs_with_targeted_ref_fasta.R \
+        export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
+
+        add_ref_seqs_with_targeted_ref_fasta \
+            --target_fasta ~{fasta} \
             --ref_bed ~{ref_bed} \
-            --fasta ~{fasta} \
-            --out ~{out_bed}
+            --output ~{out_bed}
     >>>
 
     output {
@@ -37,18 +39,20 @@ task add_ref_seqs_with_genome {
     input {
         File ref_bed
         File genome
-        String docker_image
-        String out_bed = "output_withRefSeqs.bed"
+        String docker_image = "community.wave.seqera.io/library/add_ref_seqs_biostrings:d01d72c23bec9e6c"
+        String out_bed = "ref_bed_with_seqs.bed"
     }
 
     command <<<
         export TMPDIR=tmp
         set -euxo pipefail
 
-        Rscript /opt/plasmodiumdrugres/bin/PGEcore/scripts/add_ref_seq_to_ref_bed_table/add_ref_seqs_with_full_genome_ref_fasta.R \
+        export PATH="$(Rscript -e 'cat(system.file("exec", package = "PGEcore"))'):${PATH}"
+
+        add_ref_seqs_with_full_genome_ref_fasta \
+            --genome_fasta ~{genome} \
             --ref_bed ~{ref_bed} \
-            --genome ~{genome} \
-            --out ~{out_bed}
+            --output ~{out_bed}
     >>>
 
     output {
